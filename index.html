@@ -248,7 +248,7 @@
           </div>
         </div>
 
-        <div class="relative w-full h-[300px] sm:h-[350px]">
+        <div class="relative w-full h-[290px] sm:h-[340px]">
           <canvas id="progressionChart"></canvas>
         </div>
 
@@ -264,6 +264,53 @@
             </span>
           </div>
           <span id="chart-caption">Lägre tempo (min/km) = snabbare löpning</span>
+        </div>
+      </section>
+
+      <!-- Heart Rate Development Chart Card -->
+      <section class="bg-white border border-nikeMidGray rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-nikeTextMuted">KARDIO & PULSZONER</span>
+            <h2 class="font-display-tight text-2xl sm:text-3xl uppercase text-nikeBlack mt-0.5">
+              SNITTPULS & MAXPULS ÖVER TID
+            </h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-nikeGray border border-nikeMidGray text-nikeBlack">
+              Zon 2 tak: ≤147 bpm
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-nikeBlack text-nikeVolt">
+              Max ref: 193 bpm
+            </span>
+          </div>
+        </div>
+
+        <div id="hr-chart-wrapper" class="relative w-full h-[270px] sm:h-[310px]">
+          <canvas id="heartRateChart"></canvas>
+        </div>
+
+        <div id="hr-empty-state" class="hidden py-10 text-center bg-nikeGray rounded-2xl border border-dashed border-nikeMidGray">
+          <p class="text-sm font-bold text-nikeBlack">Inga pulsvärden loggade ännu</p>
+          <p class="text-xs text-nikeTextMuted mt-1">Skriv t.ex. "Snittpuls 145 bpm, max 188 bpm" i fältet Puls / Faktiskt utfall när du loggar ett pass.</p>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-nikeMidGray flex flex-wrap items-center justify-between gap-2 text-xs text-nikeTextMuted">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-nikeBlack">
+              <span class="w-3 h-3 rounded-full bg-nikeVolt border border-nikeBlack"></span>
+              Snittpuls (bpm)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-nikeCrimson">
+              <span class="w-3 h-3 rounded-full bg-nikeCrimson"></span>
+              Maxpuls (bpm)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-gray-400"></span>
+              Zon 2-gräns (147 bpm)
+            </span>
+          </div>
+          <span>Hämtas automatiskt från loggade pass</span>
         </div>
       </section>
 
@@ -413,6 +460,7 @@
     let appState = loadLocalState();
     let editingLevelNumber = null;
     let chartInstance = null;
+    let hrChartInstance = null;
 
     function loadLocalState() {
       try {
@@ -546,6 +594,40 @@
         setSyncStatus('error', 'Sparfel (sparad lokalt)');
         showToast('Kunde inte synka med Google Sheets – sparad lokalt.', true);
       }
+    }
+
+    /**
+     * Extraherar snittpuls och maxpuls ur fritext (t.ex. "Snittpuls 147 bpm (max 164)")
+     */
+    function extractHeartRates(metricText, noteText) {
+      const combined = `${metricText || ''} ${noteText || ''}`;
+      let avgHr = null;
+      let maxHr = null;
+
+      // Matcha snittpuls (t.ex. "snittpuls 147", "snitt 147", "avg 147")
+      const avgMatch = combined.match(/(?:snittpuls|snitt|avg|medel)\s*[:=]?\s*(\d{2,3})/i);
+      if (avgMatch) {
+        const val = parseInt(avgMatch[1], 10);
+        if (val >= 90 && val <= 220) avgHr = val;
+      }
+
+      // Matcha maxpuls (t.ex. "maxpuls 193", "max 193")
+      const maxMatch = combined.match(/(?:maxpuls|max)\s*[:=]?\s*(\d{2,3})/i);
+      if (maxMatch) {
+        const val = parseInt(maxMatch[1], 10);
+        if (val >= 100 && val <= 230) maxHr = val;
+      }
+
+      // Fallback: om enbart "147 bpm" nämns utan prefix
+      if (avgHr === null && maxHr === null) {
+        const bpmMatch = combined.match(/(\d{2,3})\s*bpm/i);
+        if (bpmMatch) {
+          const val = parseInt(bpmMatch[1], 10);
+          if (val >= 90 && val <= 220) avgHr = val;
+        }
+      }
+
+      return { avgHr, maxHr };
     }
 
     function getTodayISO() {
@@ -1052,7 +1134,6 @@
       const latestTempo = tempoCompleted.length > 0 ? tempoCompleted[tempoCompleted.length - 1] : appState.pillars.tempo.levels[0];
 
       // Riegels formel: T2 = T1 * (D2 / D1)^1.06
-      // På 20 min vid tempo P (min/km) hinner man D1 = 20 / P km.
       const dist20Min = 20 / latestTempo.numVal;
       const est5kMinutes = 20 * Math.pow(5 / dist20Min, 1.06);
       const est5kMinsFloor = Math.floor(est5kMinutes);
@@ -1090,8 +1171,9 @@
         }
       });
 
-      // 3. Rita Chart.js-grafen
+      // 3. Rita båda graferna
       renderProgressionChart();
+      renderHeartRateChart();
 
       // 4. Pelarbalans
       const breakdownEl = document.getElementById('pillar-breakdown-bars');
@@ -1253,7 +1335,7 @@
               }
             },
             y: {
-              reverse: !isDistance, // Invertera Y-axeln för tempo så att snabbare tid pekar uppåt!
+              reverse: !isDistance,
               grid: {
                 color: '#E5E5E5'
               },
@@ -1264,6 +1346,161 @@
                   if (isDistance) return `${Number(value).toFixed(1).replace('.', ',')} km`;
                   return `${formatMinutesToPace(value)}`;
                 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * Ritar grafen över Snittpuls och Maxpuls över genomförda pass
+     */
+    function renderHeartRateChart() {
+      const ctx = document.getElementById('heartRateChart');
+      const wrapper = document.getElementById('hr-chart-wrapper');
+      const emptyState = document.getElementById('hr-empty-state');
+      if (!ctx) return;
+
+      // Samla alla avklarade pass som har minst ett pulsvärde
+      const hrEntries = [];
+      ['intervals', 'tempo', 'zone2'].forEach(key => {
+        const p = appState.pillars[key];
+        p.levels.forEach(l => {
+          if (l.completed) {
+            const { avgHr, maxHr } = extractHeartRates(l.metric, l.note);
+            if (avgHr !== null || maxHr !== null) {
+              hrEntries.push({
+                date: l.date || '0000-00-00',
+                pillarName: p.sheetName,
+                level: l.level,
+                target: l.targetPrimary,
+                avgHr,
+                maxHr
+              });
+            }
+          }
+        });
+      });
+
+      // Sortera kronologiskt (äldst först -> nyast till höger)
+      hrEntries.sort((a, b) => a.date.localeCompare(b.date));
+
+      if (hrEntries.length === 0) {
+        wrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      const labels = hrEntries.map(e => `${formatSwedishDate(e.date)} (${e.pillarName.slice(0, 3)} L${e.level})`);
+      const avgSeries = hrEntries.map(e => e.avgHr);
+      const maxSeries = hrEntries.map(e => e.maxHr);
+      const z2CapSeries = hrEntries.map(() => 147);
+
+      if (hrChartInstance) {
+        hrChartInstance.destroy();
+      }
+
+      hrChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Maxpuls (bpm)',
+              data: maxSeries,
+              borderColor: '#FF3B1D',
+              backgroundColor: '#FF3B1D',
+              borderWidth: 3,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              pointBorderColor: '#FFFFFF',
+              pointBorderWidth: 2,
+              tension: 0.25,
+              spanGaps: true
+            },
+            {
+              label: 'Snittpuls (bpm)',
+              data: avgSeries,
+              borderColor: '#111111',
+              backgroundColor: '#CEFF00',
+              borderWidth: 3.5,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              pointBorderColor: '#111111',
+              pointBorderWidth: 2.5,
+              tension: 0.25,
+              spanGaps: true
+            },
+            {
+              label: 'Zon 2-tak (147 bpm)',
+              data: z2CapSeries,
+              borderColor: '#A3A3A3',
+              backgroundColor: 'transparent',
+              borderWidth: 1.5,
+              borderDash: [5, 5],
+              pointRadius: 0,
+              pointHoverRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: '#111111',
+              titleColor: '#CEFF00',
+              bodyColor: '#FFFFFF',
+              padding: 12,
+              cornerRadius: 12,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  const entry = hrEntries[idx];
+                  return `${entry.pillarName.toUpperCase()} LVL ${entry.level} • ${formatSwedishDate(entry.date)}`;
+                },
+                afterTitle: (items) => {
+                  const idx = items[0].dataIndex;
+                  return `Mål: ${hrEntries[idx].target}`;
+                },
+                label: (item) => {
+                  if (item.raw === null || item.dataset.label.includes('Zon 2-tak')) return null;
+                  return `${item.dataset.label}: ${item.raw} bpm`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                font: { family: 'Inter', weight: '700', size: 11 },
+                color: '#707072'
+              }
+            },
+            y: {
+              suggestedMin: 125,
+              suggestedMax: 200,
+              grid: {
+                color: '#E5E5E5'
+              },
+              ticks: {
+                font: { family: 'Inter', weight: '600', size: 11 },
+                color: '#707072',
+                callback: (value) => `${value} bpm`
               }
             }
           }
