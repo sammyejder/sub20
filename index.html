@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SUB-20 5KM" />
+  <title>ROAD TO SUB-20 // 5 KM — LÖPPLAN</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js för interaktiva grafer -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Google Fonts: Anton (Condensed Editorial Display) & Inter (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nikeBlack: '#111111',
+            nikeGray: '#F5F5F5',
+            nikeMidGray: '#E5E5E5',
+            nikeTextMuted: '#707072',
+            nikeVolt: '#CEFF00',
+            nikeVoltDark: '#B8E600',
+            nikeCrimson: '#FF3B1D'
+          },
+          fontFamily: {
+            display: ['Anton', 'Impact', 'sans-serif'],
+            sans: ['Inter', 'Helvetica Neue', 'Arial', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: #111111;
+    }
+
+    .font-display-tight {
+      font-family: 'Anton', Impact, sans-serif;
+      letter-spacing: 0.02em;
+      line-height: 0.95;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes pulseVolt {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(206, 255, 0, 0.65); }
+      50% { box-shadow: 0 0 0 8px rgba(206, 255, 0, 0); }
+    }
+
+    .volt-pulse {
+      animation: pulseVolt 2.2s infinite;
+    }
+
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-toast {
+      animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .sync-pulse {
+      animation: pulseDot 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-white text-nikeBlack antialiased selection:bg-nikeVolt selection:text-nikeBlack min-h-screen flex flex-col">
+
+  <!-- TOP EDITORIAL HEADER -->
+  <header class="border-b border-nikeMidGray bg-white sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-nikeVolt border border-nikeBlack"></span>
+            <span class="text-[11px] font-bold tracking-[0.16em] uppercase text-nikeTextMuted">
+              PERFORMANCE PROGRESSION SYSTEM
+            </span>
+            <!-- Google Sheets Sync Status Pill -->
+            <span id="sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-nikeGray border border-nikeMidGray text-nikeTextMuted">
+              <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-500 sync-pulse"></span>
+              <span id="sync-text">Ansluter...</span>
+            </span>
+          </div>
+          <h1 class="font-display-tight text-4xl sm:text-5xl uppercase text-nikeBlack tracking-tight">
+            ROAD TO SUB-20 <span class="text-nikeTextMuted">//</span> 5 KM
+          </h1>
+        </div>
+
+        <!-- Global Progress Counter -->
+        <div class="flex items-center justify-between sm:justify-end gap-4 bg-nikeGray px-4 py-2.5 rounded-2xl border border-nikeMidGray">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-widest text-nikeTextMuted">TOTAL PROGRESS</div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="global-completed-count" class="font-display-tight text-2xl sm:text-3xl text-nikeBlack">6</span>
+              <span class="text-xs font-bold text-nikeTextMuted">/ 39 NIVÅER</span>
+            </div>
+          </div>
+          <div class="h-8 w-[1px] bg-nikeMidGray"></div>
+          <div class="text-right">
+            <div id="global-percentage-text" class="font-display-tight text-2xl sm:text-3xl text-nikeBlack">15%</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-nikeTextMuted">MOT BOSS-MÅL</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Progress Bar -->
+      <div class="mt-4 w-full bg-nikeGray h-2.5 rounded-full overflow-hidden border border-nikeMidGray/60">
+        <div id="global-progress-bar" class="bg-nikeBlack h-full rounded-full transition-all duration-500 relative" style="width: 15.38%">
+          <span class="absolute right-0 top-0 bottom-0 w-3 bg-nikeVolt"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- NAVIGATION TABS -->
+    <section aria-label="Välj vy" class="mb-6 sm:mb-8">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold uppercase tracking-widest text-nikeTextMuted">TRÄNINGSPELARE & ANALYS</span>
+        <span class="text-xs font-medium text-nikeTextMuted hidden sm:inline">Maxpuls ref: 193 bpm • Zon 2 tak: ≤147 bpm</span>
+      </div>
+
+      <!-- Segmented Pill Control -->
+      <div id="pillar-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 1: PILLAR PROGRESSION VIEW -->
+    <div id="pillar-view">
+      <!-- ACTIVE FOCUS HERO CARD ("NÄSTA DELMÅL") -->
+      <section id="hero-target-section" class="mb-8 sm:mb-10" aria-label="Nästa delmål">
+        <!-- Populated dynamically via JS -->
+      </section>
+
+      <!-- PILLAR HEADER & FILTER BAR -->
+      <section class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-nikeMidGray pb-3">
+        <div>
+          <h2 id="pillar-section-title" class="font-display-tight text-2xl sm:text-3xl uppercase text-nikeBlack">
+            13-STEGS NIVÅTRAPPA
+          </h2>
+          <p id="pillar-kpi-description" class="text-xs sm:text-sm text-nikeTextMuted mt-0.5">
+            KPI: Snittempo i intervallerna (4×4 min, 3 min promenadvila)
+          </p>
+        </div>
+        <div class="flex items-center gap-2 self-start sm:self-auto">
+          <span id="pillar-badge-summary" class="text-xs font-bold uppercase tracking-wider bg-nikeGray text-nikeBlack px-3 py-1.5 rounded-full border border-nikeMidGray">
+            2 / 13 AVKLARADE
+          </span>
+        </div>
+      </section>
+
+      <!-- 13-LEVEL PROGRESSION LADDER GRID -->
+      <section id="levels-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Nivåer">
+        <!-- Populated dynamically via JS -->
+      </section>
+    </div>
+
+    <!-- VIEW 2: STATISTICS & CHARTS VIEW -->
+    <div id="stats-view" class="hidden space-y-8">
+      <!-- Top KPI Summary Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label="Nyckeltal">
+        <!-- Estimated 5K Time -->
+        <div class="bg-nikeBlack text-white rounded-3xl p-6 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-nikeVolt/15 pointer-events-none"></div>
+          <div class="text-[11px] font-bold uppercase tracking-widest text-nikeVolt mb-1">ESTIMERAD 5 KM-TID</div>
+          <div id="stat-est-5k" class="font-display-tight text-5xl uppercase text-white tracking-tight">23:25</div>
+          <p id="stat-est-5k-sub" class="text-xs text-gray-300 mt-2">
+            3 min 26 sek kvar till målet 19:59
+          </p>
+        </div>
+
+        <!-- Current Average Pace Gap -->
+        <div class="bg-nikeGray border border-nikeMidGray rounded-3xl p-6">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-nikeTextMuted mb-1">SENASTE TRÖSKELTEMPO</div>
+          <div id="stat-tempo-pace" class="font-display-tight text-5xl uppercase text-nikeBlack tracking-tight">4:48</div>
+          <p id="stat-tempo-sub" class="text-xs text-nikeTextMuted mt-2">
+            min/km • Mål: 4:00 min/km (−48 sek/km)
+          </p>
+        </div>
+
+        <!-- Aerobic Base (Zone 2) -->
+        <div class="bg-nikeGray border border-nikeMidGray rounded-3xl p-6">
+          <div class="text-[11px] font-bold uppercase tracking-widest text-nikeTextMuted mb-1">AEROB BAS (60 MIN Z2)</div>
+          <div id="stat-z2-dist" class="font-display-tight text-5xl uppercase text-nikeBlack tracking-tight">9,30 KM</div>
+          <p id="stat-z2-sub" class="text-xs text-nikeTextMuted mt-2">
+            Mål Level 13: 11,20 km vid ≤147 bpm
+          </p>
+        </div>
+      </section>
+
+      <!-- Interactive Progression Chart Card -->
+      <section class="bg-white border-2 border-nikeBlack rounded-3xl p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-nikeTextMuted">PROGRESSION & MÅLKURVA</span>
+            <h2 id="chart-title" class="font-display-tight text-2xl sm:text-3xl uppercase text-nikeBlack mt-0.5">
+              TEMPOPASS // TRÖSKELUTVECKLING
+            </h2>
+          </div>
+
+          <!-- Chart Pillar Selector -->
+          <div class="inline-flex bg-nikeGray p-1 rounded-full border border-nikeMidGray self-start">
+            <button type="button" onclick="selectChartPillar('tempo')" id="chart-btn-tempo" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition cursor-pointer bg-nikeBlack text-white">
+              Tempo
+            </button>
+            <button type="button" onclick="selectChartPillar('intervals')" id="chart-btn-intervals" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition cursor-pointer text-nikeTextMuted hover:text-nikeBlack">
+              Intervaller
+            </button>
+            <button type="button" onclick="selectChartPillar('zone2')" id="chart-btn-zone2" class="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition cursor-pointer text-nikeTextMuted hover:text-nikeBlack">
+              Zon 2
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full h-[300px] sm:h-[350px]">
+          <canvas id="progressionChart"></canvas>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-nikeMidGray flex flex-wrap items-center justify-between gap-2 text-xs text-nikeTextMuted">
+          <div class="flex items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-nikeBlack">
+              <span class="w-3 h-3 rounded-full bg-nikeVolt border border-nikeBlack"></span>
+              Avklarade nivåer
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-4 h-0.5 border-t-2 border-dashed border-gray-400"></span>
+              Planerad 13-stegs trappa
+            </span>
+          </div>
+          <span id="chart-caption">Lägre tempo (min/km) = snabbare löpning</span>
+        </div>
+      </section>
+
+      <!-- Pillar Breakdown & Recent Activity Log -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Pillar Progress Bars -->
+        <div class="bg-nikeGray border border-nikeMidGray rounded-3xl p-6">
+          <h3 class="font-display-tight text-2xl uppercase text-nikeBlack mb-4">BALANS MELLAN PELARE</h3>
+          <div id="pillar-breakdown-bars" class="space-y-4">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Recent Completed Workouts -->
+        <div class="bg-white border border-nikeMidGray rounded-3xl p-6">
+          <h3 class="font-display-tight text-2xl uppercase text-nikeBlack mb-4">SENASTE AVKLARADE PASS</h3>
+          <div id="recent-workouts-list" class="space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- FOOTER DATA MANAGEMENT TOOLBAR -->
+  <footer class="border-t border-nikeMidGray bg-nikeGray mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-nikeBlack">GOOGLE SHEETS & LOKAL SÄKERHETSKOPIA</p>
+          <p class="text-xs text-nikeTextMuted mt-0.5">Ändringar synkas automatiskt till ditt kalkylark (Progress) och sparas i webbläsaren.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onclick="loadFromSheets(true)"
+            class="px-4 py-2 rounded-full bg-nikeBlack text-nikeVolt text-xs font-bold uppercase tracking-wider hover:opacity-90 transition cursor-pointer"
+          >
+            ↻ Synka nu
+          </button>
+
+          <button
+            type="button"
+            onclick="exportData()"
+            class="px-4 py-2 rounded-full bg-white border border-nikeMidGray text-xs font-bold uppercase tracking-wider text-nikeBlack hover:border-nikeBlack transition cursor-pointer"
+          >
+            Exportera JSON
+          </button>
+
+          <label class="px-4 py-2 rounded-full bg-white border border-nikeMidGray text-xs font-bold uppercase tracking-wider text-nikeBlack hover:border-nikeBlack transition cursor-pointer">
+            Importera JSON
+            <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importData(event)" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- CELEBRATORY TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 pointer-events-none flex flex-col items-end gap-2"></div>
+
+  <script>
+    /**
+     * Google Apps Script Web App URL (kopplad till ditt Google Sheet "Progress")
+     */
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx3Rh65lWdJvbptSloKitJV56TUVb0ZRfnO0B5lpdzBC7UKZo3giCGBPRypGQC4IXdU1A/exec";
+    const STORAGE_KEY = "sub20_running_tracker_v2";
+
+    /**
+     * Grundstruktur och referensdata för de 3 pelarna och 13 nivåerna
+     */
+    const DEFAULT_DATA = {
+      activeTab: 'intervals',
+      chartPillar: 'tempo',
+      pillars: {
+        intervals: {
+          id: 'intervals',
+          sheetName: 'Intervaller',
+          shortTitle: 'INTERVALLER (4×4 MIN)',
+          fullTitle: 'INTERVALLER // NORSKA 4×4',
+          kpiLabel: 'KPI: Snittempo i intervallerna (4×4 min, 3 min promenadvila)',
+          levels: [
+            { level: 1, targetPrimary: '4:10 min/km', targetSecondary: '14,4 km/h', numVal: 4.167, completed: true, date: '2026-12-12', metric: 'Maxpuls 189 bpm', note: 'Genomfört på löpband' },
+            { level: 2, targetPrimary: '4:04 min/km', targetSecondary: '14,8 km/h', numVal: 4.067, completed: true, date: '2026-12-26', metric: 'Maxpuls 193 bpm, 7,16 km totalt', note: 'Norska 4x4 med 3 min vila. Stark avslutning!' },
+            { level: 3, targetPrimary: '4:00 min/km', targetSecondary: '15,0 km/h', numVal: 4.000, completed: false, date: '', metric: '', note: '' },
+            { level: 4, targetPrimary: '3:57 min/km', targetSecondary: '15,2 km/h', numVal: 3.950, completed: false, date: '', metric: '', note: '' },
+            { level: 5, targetPrimary: '3:55 min/km', targetSecondary: '15,3 km/h', numVal: 3.917, completed: false, date: '', metric: '', note: '' },
+            { level: 6, targetPrimary: '3:52 min/km', targetSecondary: '15,5 km/h', numVal: 3.867, completed: false, date: '', metric: '', note: '' },
+            { level: 7, targetPrimary: '3:50 min/km', targetSecondary: '15,7 km/h', numVal: 3.833, completed: false, date: '', metric: '', note: '' },
+            { level: 8, targetPrimary: '3:47 min/km', targetSecondary: '15,9 km/h', numVal: 3.783, completed: false, date: '', metric: '', note: '' },
+            { level: 9, targetPrimary: '3:45 min/km', targetSecondary: '16,0 km/h', numVal: 3.750, completed: false, date: '', metric: '', note: '' },
+            { level: 10, targetPrimary: '3:42 min/km', targetSecondary: '16,2 km/h', numVal: 3.700, completed: false, date: '', metric: '', note: '' },
+            { level: 11, targetPrimary: '3:40 min/km', targetSecondary: '16,4 km/h', numVal: 3.667, completed: false, date: '', metric: '', note: '' },
+            { level: 12, targetPrimary: '3:37 min/km', targetSecondary: '16,6 km/h', numVal: 3.617, completed: false, date: '', metric: '', note: '' },
+            { level: 13, targetPrimary: '3:35 min/km', targetSecondary: '16,7 km/h • VO2MAX TOPP', numVal: 3.583, isBoss: true, completed: false, date: '', metric: '', note: '' }
+          ]
+        },
+        tempo: {
+          id: 'tempo',
+          sheetName: 'Tempopass',
+          shortTitle: 'TEMPOPASS (20 MIN)',
+          fullTitle: 'TEMPOPASS // TRÖSKEL & 5 KM',
+          kpiLabel: 'KPI: Snittempo under 20 minuter sammanhängande löpning',
+          levels: [
+            { level: 1, targetPrimary: '5:00 min/km', targetSecondary: '4,00 km (12,0 km/h)', numVal: 5.000, completed: true, date: '2026-11-14', metric: '12,0 km/h', note: 'Första referenspasset på band' },
+            { level: 2, targetPrimary: '4:53 min/km', targetSecondary: '4,10 km (12,3 km/h)', numVal: 4.883, completed: true, date: '2026-12-04', metric: '12,3 km/h', note: 'Stabil stegring' },
+            { level: 3, targetPrimary: '4:48 min/km', targetSecondary: '4,17 km (12,5 km/h)', numVal: 4.800, completed: true, date: '2026-12-19', metric: 'Snitt 4:48 (15 min 4:50 + 2,5 min 4:45 + 2,5 min 4:39)', note: 'Progressiv avslutning, 5 sek/km snabbare än sist' },
+            { level: 4, targetPrimary: '4:45 min/km', targetSecondary: '4,21 km (12,6 km/h)', numVal: 4.750, completed: false, date: '', metric: '', note: '' },
+            { level: 5, targetPrimary: '4:40 min/km', targetSecondary: '4,29 km (12,9 km/h)', numVal: 4.667, completed: false, date: '', metric: '', note: '' },
+            { level: 6, targetPrimary: '4:35 min/km', targetSecondary: '4,36 km (13,1 km/h)', numVal: 4.583, completed: false, date: '', metric: '', note: '' },
+            { level: 7, targetPrimary: '4:30 min/km', targetSecondary: '4,44 km (13,3 km/h)', numVal: 4.500, completed: false, date: '', metric: '', note: '' },
+            { level: 8, targetPrimary: '4:25 min/km', targetSecondary: '4,53 km (13,6 km/h)', numVal: 4.417, completed: false, date: '', metric: '', note: '' },
+            { level: 9, targetPrimary: '4:20 min/km', targetSecondary: '4,62 km (13,8 km/h)', numVal: 4.333, completed: false, date: '', metric: '', note: '' },
+            { level: 10, targetPrimary: '4:15 min/km', targetSecondary: '4,71 km (14,1 km/h)', numVal: 4.250, completed: false, date: '', metric: '', note: '' },
+            { level: 11, targetPrimary: '4:10 min/km', targetSecondary: '4,80 km (14,4 km/h)', numVal: 4.167, completed: false, date: '', metric: '', note: '' },
+            { level: 12, targetPrimary: '4:05 min/km', targetSecondary: '4,90 km (14,7 km/h)', numVal: 4.083, completed: false, date: '', metric: '', note: '' },
+            { level: 13, targetPrimary: '4:00 min/km', targetSecondary: '5,00 km (15,0 km/h) — SUB-20 MILSTOLPEN', numVal: 4.000, isBoss: true, completed: false, date: '', metric: '', note: '' }
+          ]
+        },
+        zone2: {
+          id: 'zone2',
+          sheetName: 'Långpass',
+          shortTitle: 'LÅNGPASS (ZON 2)',
+          fullTitle: 'LÅNGPASS // AEROB BAS ZON 2',
+          kpiLabel: 'KPI: Distans på 60 minuter med snittpuls ≤ 147 bpm',
+          levels: [
+            { level: 1, targetPrimary: '9,30 km', targetSecondary: '6:27 min/km (9,30 km/h)', numVal: 9.30, completed: true, date: '2026-12-27', metric: 'Snittpuls 147 bpm (max 164), kadens 164 spm', note: 'Kontrollerat Zon 2-pass på löpband' },
+            { level: 2, targetPrimary: '9,45 km', targetSecondary: '6:21 min/km (9,45 km/h)', numVal: 9.45, completed: false, date: '', metric: '', note: '' },
+            { level: 3, targetPrimary: '9,60 km', targetSecondary: '6:15 min/km (9,60 km/h)', numVal: 9.60, completed: false, date: '', metric: '', note: '' },
+            { level: 4, targetPrimary: '9,75 km', targetSecondary: '6:09 min/km (9,75 km/h)', numVal: 9.75, completed: false, date: '', metric: '', note: '' },
+            { level: 5, targetPrimary: '9,90 km', targetSecondary: '6:04 min/km (9,90 km/h)', numVal: 9.90, completed: false, date: '', metric: '', note: '' },
+            { level: 6, targetPrimary: '10,05 km', targetSecondary: '5:58 min/km (10,05 km/h)', numVal: 10.05, completed: false, date: '', metric: '', note: '' },
+            { level: 7, targetPrimary: '10,20 km', targetSecondary: '5:53 min/km (10,20 km/h)', numVal: 10.20, completed: false, date: '', metric: '', note: '' },
+            { level: 8, targetPrimary: '10,35 km', targetSecondary: '5:48 min/km (10,35 km/h)', numVal: 10.35, completed: false, date: '', metric: '', note: '' },
+            { level: 9, targetPrimary: '10,50 km', targetSecondary: '5:43 min/km (10,50 km/h)', numVal: 10.50, completed: false, date: '', metric: '', note: '' },
+            { level: 10, targetPrimary: '10,65 km', targetSecondary: '5:38 min/km (10,65 km/h)', numVal: 10.65, completed: false, date: '', metric: '', note: '' },
+            { level: 11, targetPrimary: '10,80 km', targetSecondary: '5:33 min/km (10,80 km/h)', numVal: 10.80, completed: false, date: '', metric: '', note: '' },
+            { level: 12, targetPrimary: '11,00 km', targetSecondary: '5:27 min/km (11,00 km/h)', numVal: 11.00, completed: false, date: '', metric: '', note: '' },
+            { level: 13, targetPrimary: '11,20 km', targetSecondary: '5:21 min/km (11,20 km/h) • AEROB MOTOR', numVal: 11.20, isBoss: true, completed: false, date: '', metric: '', note: '' }
+          ]
+        }
+      }
+    };
+
+    let appState = loadLocalState();
+    let editingLevelNumber = null;
+    let chartInstance = null;
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.pillars && parsed.pillars.intervals && parsed.pillars.tempo && parsed.pillars.zone2) {
+          if (!parsed.chartPillar) parsed.chartPillar = 'tempo';
+          return parsed;
+        }
+        return structuredClone(DEFAULT_DATA);
+      } catch (err) {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Kunde inte spara lokalt:', err);
+      }
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      const badge = document.getElementById('sync-badge');
+
+      dot.className = 'w-2 h-2 rounded-full';
+      badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border';
+
+      if (state === 'online') {
+        dot.classList.add('bg-nikeVolt');
+        badge.classList.add('bg-nikeBlack', 'text-white', 'border-nikeBlack');
+      } else if (state === 'saving') {
+        dot.classList.add('bg-amber-400', 'sync-pulse');
+        badge.classList.add('bg-nikeGray', 'text-nikeBlack', 'border-nikeMidGray');
+      } else {
+        dot.classList.add('bg-nikeCrimson');
+        badge.classList.add('bg-red-50', 'text-nikeCrimson', 'border-red-200');
+      }
+      label.textContent = text;
+    }
+
+    /**
+     * Hämtar aktuell status från Google Sheets via kod.gs (doGet)
+     */
+    async function loadFromSheets(manualTrigger = false) {
+      setSyncStatus('saving', 'Synkar Sheets...');
+      try {
+        const res = await fetch(SCRIPT_URL);
+        if (!res.ok) throw new Error('Nätverksfel vid hämtning');
+        const data = await res.json();
+        const rows = Array.isArray(data) ? data : (data.rows || data.data || []);
+
+        if (rows.length > 0) {
+          rows.forEach(row => {
+            const pRaw = (row.Pillar || row.pillar || row.Pelare || '').toString().trim().toLowerCase();
+            let pillarKey = null;
+            if (pRaw.includes('intervall')) pillarKey = 'intervals';
+            else if (pRaw.includes('tempo')) pillarKey = 'tempo';
+            else if (pRaw.includes('långpass') || pRaw.includes('zon') || pRaw.includes('zone')) pillarKey = 'zone2';
+
+            const lvl = parseInt(row.Level || row.level || row.Nivå, 10);
+            if (pillarKey && lvl >= 1 && lvl <= 13) {
+              const targetItem = appState.pillars[pillarKey].levels.find(x => x.level === lvl);
+              if (targetItem) {
+                const rawDone = row.Completed ?? row.completed ?? row.done ?? row.Avklarad;
+                const isDone = rawDone === true || rawDone === 'TRUE' || rawDone === 'true';
+                targetItem.completed = Boolean(isDone);
+
+                const rawDate = row.Date ?? row.date ?? row.Datum;
+                if (rawDate !== undefined && rawDate !== '') {
+                  targetItem.date = rawDate.toString().includes('T') ? rawDate.toString().split('T')[0] : rawDate.toString();
+                }
+
+                const rawOutcome = row.Outcome ?? row.outcome ?? row.result ?? row.Utfall;
+                if (rawOutcome !== undefined && rawOutcome !== '') {
+                  targetItem.metric = rawOutcome.toString();
+                }
+
+                const rawNote = row.Note ?? row.note ?? row.Anteckning;
+                if (rawNote !== undefined && rawNote !== '') {
+                  targetItem.note = rawNote.toString();
+                }
+              }
+            }
+          });
+          saveLocalState();
+        }
+        setSyncStatus('online', 'Synkad med Sheets');
+        if (manualTrigger) showToast('Uppdaterad från Google Sheets!');
+      } catch (err) {
+        console.warn('Kunde inte hämta från Sheets, kör lokal data:', err);
+        setSyncStatus('error', 'Offline (Lokal cache)');
+        if (manualTrigger) showToast('Kunde inte nå Google Sheets – visar lokal data.', true);
+      }
+      renderApp();
+    }
+
+    /**
+     * Skickar uppdatering av en specifik nivå till Google Sheets (doPost)
+     */
+    async function saveToSheets(pillarKey, levelObj) {
+      saveLocalState();
+      setSyncStatus('saving', 'Sparar till Sheets...');
+
+      const pillarObj = appState.pillars[pillarKey];
+      const payload = {
+        pillar: pillarObj.sheetName,
+        level: levelObj.level,
+        completed: Boolean(levelObj.completed),
+        date: levelObj.date || '',
+        outcome: levelObj.metric || '',
+        note: levelObj.note || ''
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        setTimeout(() => {
+          setSyncStatus('online', 'Sparad i Sheets');
+        }, 450);
+      } catch (err) {
+        console.error('Fel vid sparning till Sheets:', err);
+        setSyncStatus('error', 'Sparfel (sparad lokalt)');
+        showToast('Kunde inte synka med Google Sheets – sparad lokalt.', true);
+      }
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const localDate = new Date(now.getTime() - offset * 60 * 1000);
+      return localDate.toISOString().split('T')[0];
+    }
+
+    function formatSwedishDate(dateStr) {
+      if (!dateStr) return '';
+      const months = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const year = parts[0];
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      return `${day} ${months[monthIdx] || parts[1]} ${year}`;
+    }
+
+    function formatMinutesToPace(decimalMinutes) {
+      const mins = Math.floor(decimalMinutes);
+      const secs = Math.round((decimalMinutes - mins) * 60);
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function selectTab(tabId) {
+      appState.activeTab = tabId;
+      editingLevelNumber = null;
+      saveLocalState();
+      renderApp();
+    }
+
+    function selectChartPillar(pillarId) {
+      appState.chartPillar = pillarId;
+      saveLocalState();
+      renderStatsView();
+    }
+
+    function openLevelForm(levelNum, shouldScroll = false) {
+      editingLevelNumber = levelNum;
+      renderLevelsGrid();
+      if (shouldScroll) {
+        setTimeout(() => {
+          const cardEl = document.getElementById(`level-card-${levelNum}`);
+          if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      }
+    }
+
+    function closeLevelForm() {
+      editingLevelNumber = null;
+      renderLevelsGrid();
+    }
+
+    function saveLevelEntry(event, levelNum) {
+      event.preventDefault();
+      const pillarKey = appState.activeTab;
+      const pillar = appState.pillars[pillarKey];
+      const levelObj = pillar.levels.find(l => l.level === levelNum);
+      if (!levelObj) return;
+
+      const dateInput = document.getElementById(`form-date-${levelNum}`).value;
+      const metricInput = document.getElementById(`form-metric-${levelNum}`).value.trim();
+      const noteInput = document.getElementById(`form-note-${levelNum}`).value.trim();
+
+      const wasAlreadyCompleted = levelObj.completed;
+
+      levelObj.completed = true;
+      levelObj.date = dateInput || getTodayISO();
+      levelObj.metric = metricInput;
+      levelObj.note = noteInput;
+
+      editingLevelNumber = null;
+      renderApp();
+      saveToSheets(pillarKey, levelObj);
+
+      if (!wasAlreadyCompleted) {
+        if (levelObj.isBoss) {
+          showToast(`🏆 BOSS NIVÅ AVKLARAD! ${levelObj.targetPrimary} — Magiskt jobbat!`);
+        } else {
+          showToast(`⚡ LEVEL UP! Level ${levelNum} (${levelObj.targetPrimary}) avklarad!`);
+        }
+      } else {
+        showToast(`Passet för Level ${levelNum} uppdaterat.`);
+      }
+    }
+
+    function uncheckLevel(levelNum) {
+      const pillarKey = appState.activeTab;
+      const pillar = appState.pillars[pillarKey];
+      const levelObj = pillar.levels.find(l => l.level === levelNum);
+      if (!levelObj) return;
+
+      levelObj.completed = false;
+      levelObj.date = '';
+      levelObj.metric = '';
+      levelObj.note = '';
+      editingLevelNumber = null;
+
+      renderApp();
+      saveToSheets(pillarKey, levelObj);
+      showToast(`Level ${levelNum} återställd till ej avklarad.`);
+    }
+
+    function renderApp() {
+      renderGlobalStats();
+      renderTabs();
+
+      const pillarView = document.getElementById('pillar-view');
+      const statsView = document.getElementById('stats-view');
+
+      if (appState.activeTab === 'stats') {
+        pillarView.classList.add('hidden');
+        statsView.classList.remove('hidden');
+        renderStatsView();
+      } else {
+        statsView.classList.add('hidden');
+        pillarView.classList.remove('hidden');
+        renderHeroCard();
+        renderLevelsGrid();
+      }
+    }
+
+    function renderGlobalStats() {
+      const pillarKeys = ['intervals', 'tempo', 'zone2'];
+      let totalLevels = 0;
+      let completedLevels = 0;
+
+      pillarKeys.forEach(key => {
+        const lvls = appState.pillars[key].levels;
+        totalLevels += lvls.length;
+        completedLevels += lvls.filter(l => l.completed).length;
+      });
+
+      const pct = totalLevels > 0 ? Math.round((completedLevels / totalLevels) * 100) : 0;
+      const exactPct = totalLevels > 0 ? (completedLevels / totalLevels) * 100 : 0;
+
+      document.getElementById('global-completed-count').textContent = completedLevels;
+      document.getElementById('global-percentage-text').textContent = `${pct}%`;
+      document.getElementById('global-progress-bar').style.width = `${exactPct}%`;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('pillar-tabs');
+      const pillarOrder = ['intervals', 'tempo', 'zone2'];
+
+      const pillarTabsHTML = pillarOrder.map(key => {
+        const pillar = appState.pillars[key];
+        const isActive = appState.activeTab === key;
+        const completedCount = pillar.levels.filter(l => l.completed).length;
+        const totalCount = pillar.levels.length;
+
+        const baseClasses = 'shrink-0 px-5 py-3 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-2.5 cursor-pointer border';
+        const stateClasses = isActive
+          ? 'bg-nikeBlack text-white border-nikeBlack shadow-sm'
+          : 'bg-nikeGray text-nikeBlack border-nikeMidGray hover:border-nikeBlack';
+
+        const badgeClasses = isActive
+          ? 'bg-nikeVolt text-nikeBlack px-2 py-0.5 rounded-full text-[11px] font-extrabold'
+          : 'bg-white text-nikeTextMuted px-2 py-0.5 rounded-full text-[11px] font-bold border border-nikeMidGray';
+
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            onclick="selectTab('${key}')"
+            class="${baseClasses} ${stateClasses}"
+          >
+            <span>${pillar.shortTitle}</span>
+            <span class="${badgeClasses}">${completedCount}/${totalCount}</span>
+          </button>
+        `;
+      }).join('');
+
+      const isStatsActive = appState.activeTab === 'stats';
+      const statsTabHTML = `
+        <button
+          type="button"
+          role="tab"
+          aria-selected="${isStatsActive}"
+          onclick="selectTab('stats')"
+          class="shrink-0 px-5 py-3 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider transition-all duration-200 flex items-center gap-2 cursor-pointer border ${
+            isStatsActive
+              ? 'bg-nikeBlack text-nikeVolt border-nikeBlack shadow-sm'
+              : 'bg-nikeVolt/25 text-nikeBlack border-nikeVoltDark hover:bg-nikeVolt/50'
+          }"
+        >
+          <span>📊 STATISTIK & GRAFER</span>
+        </button>
+      `;
+
+      container.innerHTML = pillarTabsHTML + statsTabHTML;
+    }
+
+    function renderHeroCard() {
+      const container = document.getElementById('hero-target-section');
+      const pillar = appState.pillars[appState.activeTab];
+      const nextTarget = pillar.levels.find(l => !l.completed);
+      const completedCount = pillar.levels.filter(l => l.completed).length;
+
+      document.getElementById('pillar-section-title').textContent = pillar.fullTitle;
+      document.getElementById('pillar-kpi-description').textContent = pillar.kpiLabel;
+      document.getElementById('pillar-badge-summary').textContent = `${completedCount} / ${pillar.levels.length} AVKLARADE`;
+
+      if (!nextTarget) {
+        container.innerHTML = `
+          <div class="bg-nikeBlack text-white rounded-3xl p-6 sm:p-8 border-2 border-nikeVolt relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div>
+                <div class="inline-flex items-center gap-2 bg-nikeVolt text-nikeBlack px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest mb-3">
+                  <span>★ BOSS NIVÅ AVKLARAD</span>
+                </div>
+                <h2 class="font-display-tight text-4xl sm:text-5xl uppercase tracking-tight text-white">
+                  ALLA 13 NIVÅER GENOMFÖRDA
+                </h2>
+                <p class="text-sm text-gray-300 mt-2 max-w-xl">
+                  Du har nått slutnivån (${pillar.levels[12].targetPrimary}) i ${pillar.shortTitle}. Magisk uthållighet och disciplin!
+                </p>
+              </div>
+              <div class="shrink-0">
+                <div class="bg-white/10 border border-white/20 rounded-2xl px-5 py-4 text-center">
+                  <div class="text-[11px] font-bold uppercase tracking-widest text-nikeVolt">STATUS</div>
+                  <div class="font-display-tight text-3xl text-white mt-0.5">100% KLAR</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const isBossNext = Boolean(nextTarget.isBoss);
+      const levelFormatted = String(nextTarget.level).padStart(2, '0');
+
+      container.innerHTML = `
+        <div class="bg-nikeBlack text-white rounded-3xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-nikeVolt/10 pointer-events-none"></div>
+
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 bg-nikeVolt text-nikeBlack px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest">
+                  <span class="w-2 h-2 rounded-full bg-nikeBlack"></span>
+                  LEVEL ${levelFormatted} // NÄSTA DELMÅL
+                </span>
+                ${isBossNext ? `
+                  <span class="inline-flex items-center bg-nikeCrimson text-white px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest">
+                    FINAL BOSS
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="font-display-tight text-5xl sm:text-6xl uppercase text-white tracking-tight">
+                ${escapeHTML(nextTarget.targetPrimary)}
+              </div>
+
+              <p class="text-sm sm:text-base font-medium text-gray-300 mt-2">
+                ${escapeHTML(nextTarget.targetSecondary)}
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row md:flex-col items-stretch sm:items-center md:items-end gap-3 shrink-0">
+              <button
+                type="button"
+                onclick="openLevelForm(${nextTarget.level}, true)"
+                class="volt-pulse bg-nikeVolt hover:bg-nikeVoltDark text-nikeBlack font-extrabold text-xs sm:text-sm uppercase tracking-wider px-6 py-4 rounded-full transition transform active:scale-95 cursor-pointer text-center"
+              >
+                LOGGA & LEVLA UPP →
+              </button>
+              <span class="text-[11px] font-medium text-gray-400 text-center md:text-right">
+                Synkas direkt mot Google Sheets vid sparning
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLevelsGrid() {
+      const container = document.getElementById('levels-grid');
+      const pillar = appState.pillars[appState.activeTab];
+      const nextTarget = pillar.levels.find(l => !l.completed);
+      const nextLevelNum = nextTarget ? nextTarget.level : null;
+
+      container.innerHTML = pillar.levels.map(lvl => {
+        const isCompleted = lvl.completed;
+        const isNext = !isCompleted && lvl.level === nextLevelNum;
+        const isBoss = Boolean(lvl.isBoss);
+        const isEditing = editingLevelNumber === lvl.level;
+        const levelStr = String(lvl.level).padStart(2, '0');
+
+        let cardClasses = 'rounded-2xl p-5 transition-all duration-200 flex flex-col justify-between ';
+        if (isEditing) {
+          cardClasses += 'bg-white border-2 border-nikeBlack shadow-md ring-4 ring-nikeVolt/40';
+        } else if (isCompleted) {
+          cardClasses += 'bg-nikeGray border border-nikeMidGray';
+        } else if (isNext) {
+          cardClasses += 'bg-white border-2 border-nikeBlack shadow-sm';
+        } else if (isBoss) {
+          cardClasses += 'bg-white border-2 border-dashed border-nikeBlack/50';
+        } else {
+          cardClasses += 'bg-white border border-nikeMidGray/80 opacity-85 hover:opacity-100';
+        }
+
+        let statusBadge = '';
+        if (isCompleted) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1.5 bg-nikeBlack text-nikeVolt px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+              </svg>
+              AVKLARAD
+            </span>
+          `;
+        } else if (isNext) {
+          statusBadge = `
+            <span class="inline-flex items-center gap-1.5 bg-nikeVolt text-nikeBlack px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider border border-nikeBlack/20">
+              NÄSTA MÅL
+            </span>
+          `;
+        } else if (isBoss) {
+          statusBadge = `
+            <span class="inline-flex items-center bg-nikeBlack text-white px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider">
+              BOSS-NIVÅ
+            </span>
+          `;
+        } else {
+          statusBadge = `
+            <span class="inline-flex items-center bg-nikeGray text-nikeTextMuted px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider">
+              KOMMANDE
+            </span>
+          `;
+        }
+
+        const completedInfoHTML = isCompleted && !isEditing ? `
+          <div class="mt-4 pt-3.5 border-t border-nikeMidGray/90 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-nikeBlack flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-nikeTextMuted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                ${escapeHTML(formatSwedishDate(lvl.date))}
+              </span>
+              <button
+                type="button"
+                onclick="openLevelForm(${lvl.level}, false)"
+                class="text-[11px] font-bold uppercase tracking-wider text-nikeTextMuted hover:text-nikeBlack underline cursor-pointer"
+              >
+                Ändra
+              </button>
+            </div>
+            ${lvl.metric ? `
+              <div class="text-xs font-semibold text-nikeBlack bg-white px-3 py-1.5 rounded-xl border border-nikeMidGray/70">
+                ${escapeHTML(lvl.metric)}
+              </div>
+            ` : ''}
+            ${lvl.note ? `
+              <p class="text-xs text-nikeTextMuted italic leading-relaxed">
+                "${escapeHTML(lvl.note)}"
+              </p>
+            ` : ''}
+          </div>
+        ` : '';
+
+        const uncompletedActionHTML = !isCompleted && !isEditing ? `
+          <div class="mt-4 pt-3 border-t border-nikeMidGray/60 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-nikeTextMuted">
+              ${isBoss ? 'Slutmål för pelaren' : `Steg ${lvl.level} av 13`}
+            </span>
+            <button
+              type="button"
+              onclick="openLevelForm(${lvl.level}, false)"
+              class="${isNext
+                ? 'bg-nikeBlack text-white hover:bg-nikeVolt hover:text-nikeBlack'
+                : 'bg-nikeGray text-nikeBlack hover:bg-nikeBlack hover:text-white'
+              } px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+            >
+              Bocka av / Logga
+            </button>
+          </div>
+        ` : '';
+
+        const inlineFormHTML = isEditing ? `
+          <form onsubmit="saveLevelEntry(event, ${lvl.level})" class="mt-4 pt-4 border-t border-nikeMidGray space-y-3">
+            <div>
+              <label for="form-date-${lvl.level}" class="block text-[11px] font-bold uppercase tracking-wider text-nikeBlack mb-1">
+                Datum avklarat *
+              </label>
+              <input
+                type="date"
+                id="form-date-${lvl.level}"
+                required
+                value="${escapeHTML(lvl.date || getTodayISO())}"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-nikeMidGray text-sm font-medium text-nikeBlack bg-nikeGray focus:bg-white focus:border-nikeBlack focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="form-metric-${lvl.level}" class="block text-[11px] font-bold uppercase tracking-wider text-nikeBlack mb-1">
+                Puls / Faktiskt utfall (valfritt)
+              </label>
+              <input
+                type="text"
+                id="form-metric-${lvl.level}"
+                value="${escapeHTML(lvl.metric)}"
+                placeholder="T.ex. Snittpuls 145 bpm, max 191 bpm..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-nikeMidGray text-sm text-nikeBlack bg-nikeGray focus:bg-white focus:border-nikeBlack focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="form-note-${lvl.level}" class="block text-[11px] font-bold uppercase tracking-wider text-nikeBlack mb-1">
+                Anteckning / Känsla (valfritt)
+              </label>
+              <input
+                type="text"
+                id="form-note-${lvl.level}"
+                value="${escapeHTML(lvl.note)}"
+                placeholder="T.ex. Löpband 1% lutning, bra tryck i benen..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-nikeMidGray text-sm text-nikeBlack bg-nikeGray focus:bg-white focus:border-nikeBlack focus:outline-none"
+              />
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="flex items-center gap-2">
+                <button
+                  type="submit"
+                  class="px-5 py-2.5 rounded-full bg-nikeVolt hover:bg-nikeVoltDark text-nikeBlack text-xs font-extrabold uppercase tracking-wider transition cursor-pointer"
+                >
+                  SPARA & LEVLA UPP
+                </button>
+                <button
+                  type="button"
+                  onclick="closeLevelForm()"
+                  class="px-4 py-2.5 rounded-full bg-nikeGray hover:bg-nikeMidGray text-nikeBlack text-xs font-bold uppercase tracking-wider transition cursor-pointer"
+                >
+                  Avbryt
+                </button>
+              </div>
+
+              ${isCompleted ? `
+                <button
+                  type="button"
+                  onclick="uncheckLevel(${lvl.level})"
+                  class="text-[11px] font-bold uppercase tracking-wider text-nikeCrimson hover:underline px-2 py-1 cursor-pointer"
+                >
+                  Nollställ nivå
+                </button>
+              ` : ''}
+            </div>
+          </form>
+        ` : '';
+
+        return `
+          <article id="level-card-${lvl.level}" class="${cardClasses}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="font-display-tight text-lg tracking-wider ${isCompleted ? 'text-nikeTextMuted' : 'text-nikeBlack'}">
+                  LVL ${levelStr}
+                </span>
+                ${statusBadge}
+              </div>
+
+              <div class="flex items-baseline justify-between gap-2">
+                <h3 class="font-display-tight text-3xl sm:text-4xl uppercase text-nikeBlack">
+                  ${escapeHTML(lvl.targetPrimary)}
+                </h3>
+              </div>
+
+              <p class="text-xs sm:text-sm font-medium text-nikeTextMuted mt-1">
+                ${escapeHTML(lvl.targetSecondary)}
+              </p>
+            </div>
+
+            ${completedInfoHTML}
+            ${uncompletedActionHTML}
+            ${inlineFormHTML}
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * STATISTIK & GRAFER-VY
+     */
+    function renderStatsView() {
+      // 1. Beräkna nyckeltal
+      const tempoCompleted = appState.pillars.tempo.levels.filter(l => l.completed);
+      const latestTempo = tempoCompleted.length > 0 ? tempoCompleted[tempoCompleted.length - 1] : appState.pillars.tempo.levels[0];
+
+      // Riegels formel: T2 = T1 * (D2 / D1)^1.06
+      // På 20 min vid tempo P (min/km) hinner man D1 = 20 / P km.
+      const dist20Min = 20 / latestTempo.numVal;
+      const est5kMinutes = 20 * Math.pow(5 / dist20Min, 1.06);
+      const est5kMinsFloor = Math.floor(est5kMinutes);
+      const est5kSecs = Math.round((est5kMinutes - est5kMinsFloor) * 60);
+      const est5kFormatted = `${est5kMinsFloor}:${String(est5kSecs).padStart(2, '0')}`;
+
+      const diffSecs = Math.round((est5kMinutes - 20.0) * 60);
+      const diffMins = Math.floor(Math.abs(diffSecs) / 60);
+      const remSecs = Math.abs(diffSecs) % 60;
+
+      document.getElementById('stat-est-5k').textContent = est5kFormatted;
+      document.getElementById('stat-est-5k-sub').textContent = diffSecs > 0
+        ? `${diffMins} min ${remSecs} sek kvar till sub-20 (19:59)`
+        : `🎉 Du ligger ${diffMins} min ${remSecs} sek under 20:00-gränsen!`;
+
+      const tempoPaceClean = latestTempo.targetPrimary.replace(' min/km', '');
+      const paceGapSecs = Math.round((latestTempo.numVal - 4.0) * 60);
+      document.getElementById('stat-tempo-pace').textContent = tempoPaceClean;
+      document.getElementById('stat-tempo-sub').textContent = paceGapSecs > 0
+        ? `min/km (Lvl ${latestTempo.level}) • −${paceGapSecs} sek/km till 4:00`
+        : `min/km (Lvl ${latestTempo.level}) • Måltempo 4:00 uppnått!`;
+
+      const z2Completed = appState.pillars.zone2.levels.filter(l => l.completed);
+      const latestZ2 = z2Completed.length > 0 ? z2Completed[z2Completed.length - 1] : appState.pillars.zone2.levels[0];
+      document.getElementById('stat-z2-dist').textContent = latestZ2.targetPrimary.toUpperCase();
+      document.getElementById('stat-z2-sub').textContent = `Level ${latestZ2.level} • Mål Level 13: 11,20 km vid ≤147 bpm`;
+
+      // 2. Uppdatera grafknappar
+      ['tempo', 'intervals', 'zone2'].forEach(p => {
+        const btn = document.getElementById(`chart-btn-${p}`);
+        if (p === appState.chartPillar) {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition cursor-pointer bg-nikeBlack text-nikeVolt';
+        } else {
+          btn.className = 'px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition cursor-pointer text-nikeTextMuted hover:text-nikeBlack';
+        }
+      });
+
+      // 3. Rita Chart.js-grafen
+      renderProgressionChart();
+
+      // 4. Pelarbalans
+      const breakdownEl = document.getElementById('pillar-breakdown-bars');
+      breakdownEl.innerHTML = ['intervals', 'tempo', 'zone2'].map(key => {
+        const p = appState.pillars[key];
+        const done = p.levels.filter(l => l.completed).length;
+        const pct = Math.round((done / 13) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-bold uppercase tracking-wider mb-1.5">
+              <span>${p.shortTitle}</span>
+              <span>${done} / 13 (${pct}%)</span>
+            </div>
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-nikeMidGray">
+              <div class="h-full bg-nikeBlack rounded-full relative" style="width: ${pct}%">
+                <span class="absolute right-0 top-0 bottom-0 w-2 bg-nikeVolt"></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 5. Senaste avklarade pass (sorterade på datum fallande)
+      const allCompleted = [];
+      ['intervals', 'tempo', 'zone2'].forEach(key => {
+        const p = appState.pillars[key];
+        p.levels.forEach(l => {
+          if (l.completed) {
+            allCompleted.push({
+              pillarName: p.sheetName,
+              level: l.level,
+              target: l.targetPrimary,
+              date: l.date || '0000-00-00',
+              metric: l.metric
+            });
+          }
+        });
+      });
+
+      allCompleted.sort((a, b) => b.date.localeCompare(a.date));
+
+      const recentEl = document.getElementById('recent-workouts-list');
+      if (allCompleted.length === 0) {
+        recentEl.innerHTML = `<p class="text-xs text-nikeTextMuted">Inga avklarade pass loggade ännu.</p>`;
+      } else {
+        recentEl.innerHTML = allCompleted.slice(0, 6).map(item => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-2xl bg-nikeGray border border-nikeMidGray/70">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider bg-nikeBlack text-nikeVolt px-2 py-0.5 rounded-full">
+                  ${escapeHTML(item.pillarName)} LVL ${item.level}
+                </span>
+                <span class="text-xs font-bold text-nikeBlack">${escapeHTML(item.target)}</span>
+              </div>
+              ${item.metric ? `<p class="text-[11px] text-nikeTextMuted mt-1">${escapeHTML(item.metric)}</p>` : ''}
+            </div>
+            <span class="text-[11px] font-semibold text-nikeTextMuted shrink-0">
+              ${escapeHTML(formatSwedishDate(item.date))}
+            </span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderProgressionChart() {
+      const ctx = document.getElementById('progressionChart');
+      if (!ctx) return;
+
+      const pKey = appState.chartPillar || 'tempo';
+      const pillar = appState.pillars[pKey];
+      const isDistance = pKey === 'zone2';
+
+      document.getElementById('chart-title').textContent = pillar.fullTitle;
+      document.getElementById('chart-caption').textContent = isDistance
+        ? 'Högre distans (km på 60 min) vid ≤147 bpm = starkare aerob bas'
+        : 'Lägre tempo (min/km) = snabbare löpning';
+
+      const labels = pillar.levels.map(l => `Lvl ${l.level}`);
+      const targetSeries = pillar.levels.map(l => l.numVal);
+      const completedSeries = pillar.levels.map(l => (l.completed ? l.numVal : null));
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Avklarad nivå',
+              data: completedSeries,
+              borderColor: '#111111',
+              backgroundColor: '#CEFF00',
+              borderWidth: 3.5,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              pointBorderColor: '#111111',
+              pointBorderWidth: 2.5,
+              tension: 0.25,
+              spanGaps: false
+            },
+            {
+              label: '13-stegs målplan',
+              data: targetSeries,
+              borderColor: '#A3A3A3',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [6, 6],
+              pointRadius: 3,
+              pointBackgroundColor: '#A3A3A3',
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              backgroundColor: '#111111',
+              titleColor: '#CEFF00',
+              bodyColor: '#FFFFFF',
+              padding: 12,
+              cornerRadius: 12,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  const lvlObj = pillar.levels[idx];
+                  return `LEVEL ${lvlObj.level}${lvlObj.completed && lvlObj.date ? ' • ' + formatSwedishDate(lvlObj.date) : ''}`;
+                },
+                label: (item) => {
+                  const val = item.raw;
+                  if (val === null) return null;
+                  if (isDistance) {
+                    return `${item.dataset.label}: ${val.toFixed(2).replace('.', ',')} km`;
+                  }
+                  return `${item.dataset.label}: ${formatMinutesToPace(val)} min/km`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                font: { family: 'Inter', weight: '700', size: 11 },
+                color: '#707072'
+              }
+            },
+            y: {
+              reverse: !isDistance, // Invertera Y-axeln för tempo så att snabbare tid pekar uppåt!
+              grid: {
+                color: '#E5E5E5'
+              },
+              ticks: {
+                font: { family: 'Inter', weight: '600', size: 11 },
+                color: '#707072',
+                callback: (value) => {
+                  if (isDistance) return `${Number(value).toFixed(1).replace('.', ',')} km`;
+                  return `${formatMinutesToPace(value)}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function exportData() {
+      try {
+        const dataStr = JSON.stringify(appState, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `road-to-sub20-backup-${getTodayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup exporterad som JSON!');
+      } catch (err) {
+        showToast('Kunde inte exportera filen.', true);
+      }
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported || !imported.pillars || !imported.pillars.intervals || !imported.pillars.tempo || !imported.pillars.zone2) {
+            throw new Error('Ogiltigt filformat');
+          }
+          appState = imported;
+          editingLevelNumber = null;
+          saveLocalState();
+          renderApp();
+          showToast('Backup importerad!');
+        } catch (err) {
+          showToast('Ogiltig backup-fil.', true);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showToast(message, isError = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `animate-toast pointer-events-auto px-5 py-3.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-bold flex items-center gap-2.5 ${
+        isError
+          ? 'bg-nikeCrimson text-white border-nikeCrimson'
+          : 'bg-nikeBlack text-white border-nikeVolt'
+      }`;
+
+      toast.innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full ${isError ? 'bg-white' : 'bg-nikeVolt'} shrink-0"></span>
+        <span>${escapeHTML(message)}</span>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 260);
+      }, 3400);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+      loadFromSheets(false);
+    });
+  </script>
+</body>
+</html>
